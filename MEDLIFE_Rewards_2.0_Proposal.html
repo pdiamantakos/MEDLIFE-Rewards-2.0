@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDLIFE Rewards 2.0 — Program Proposal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#fff; --bg2:#f7f7f5; --bg3:#f0f0ec;
+    --border:rgba(0,0,0,0.1); --border2:rgba(0,0,0,0.07);
+    --text:#1a1a18; --text2:#5a5a56; --text3:#8a8a84;
+    --rad-md:8px; --rad-lg:12px;
+    --teal-lt:#E1F5EE; --teal:#1D9E75; --teal-dk:#085041; --teal-md:#9FE1CB;
+    --purple-lt:#EEEDFE; --purple:#534AB7; --purple-dk:#3C3489; --purple-md:#AFA9EC;
+    --amber-lt:#FAEEDA; --amber-dk:#854F0B;
+    --coral-lt:#FAECE7; --coral-dk:#993C1D;
+    --blue-lt:#E6F1FB; --blue-dk:#185FA5;
+    --green-lt:#EAF3DE; --green-dk:#3B6D11;
+    --gray-lt:#F1EFE8; --gray-dk:#5F5E5A;
+    --red-lt:#FCEBEB; --red:#E24B4A;
+  }
+  body { font-family:'Inter',system-ui,sans-serif; background:var(--bg2); color:var(--text); font-size:14px; line-height:1.6; }
+
+  /* PAGE HEADER */
+  .page-hdr { background:var(--bg); border-bottom:1px solid var(--border2); padding:1.5rem 1rem 1.25rem; text-align:center; }
+  .page-hdr h1 { font-size:18px; font-weight:500; margin-bottom:4px; }
+  .page-hdr p  { font-size:13px; color:var(--text2); max-width:540px; margin:0 auto .875rem; }
+  .hdr-pills { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
+  .hdr-pill  { font-size:11px; font-weight:500; padding:4px 10px; border-radius:20px; border:1px solid var(--border); color:var(--text2); background:var(--bg2); }
+
+  /* TAB NAV */
+  .nav-wrap  { position:sticky; top:0; z-index:50; background:var(--bg); border-bottom:1px solid var(--border); padding:0 1rem; }
+  .nav-inner { max-width:740px; margin:0 auto; display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; }
+  .nav-inner::-webkit-scrollbar { display:none; }
+  .nav-inner button {
+    flex-shrink:0; padding:0 12px; height:44px;
+    font-family:'Inter',sans-serif; font-size:12px; font-weight:500;
+    color:var(--text3); background:transparent; border:none;
+    border-bottom:2px solid transparent; cursor:pointer;
+    transition:color .12s,border-color .12s; white-space:nowrap;
+  }
+  .nav-inner button:hover { color:var(--text); }
+  .nav-inner button.active { color:var(--teal-dk); border-bottom-color:var(--teal); }
+
+  /* PANELS */
+  .panel { display:none; }
+  .panel.active { display:block; }
+  .container { max-width:740px; margin:0 auto; padding:1.5rem 1rem 3rem; }
+
+  /* TYPE */
+  h2 { font-size:18px; font-weight:500; margin-bottom:.4rem; }
+  h3 { font-size:15px; font-weight:500; margin-bottom:.5rem; }
+  h4 { font-size:13px; font-weight:500; margin-bottom:.25rem; }
+  p  { font-size:13px; color:var(--text2); line-height:1.65; margin-bottom:.75rem; }
+  .lead { font-size:13px; color:var(--text2); margin-bottom:1.25rem; max-width:620px; }
+  .divider { height:.5px; background:var(--border2); margin:1.5rem 0; }
+
+  /* CARDS */
+  .card    { background:var(--bg); border:.5px solid var(--border); border-radius:var(--rad-lg); padding:1rem 1.25rem; margin-bottom:1rem; }
+  .card-sm { background:var(--bg); border:.5px solid var(--border); border-radius:var(--rad-md); padding:.875rem 1rem; }
+
+  /* GRIDS */
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:1rem; }
+  .g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:1rem; }
+  @media(max-width:560px){ .g2,.g3{ grid-template-columns:1fr; } }
+
+  /* METRICS */
+  .metric { background:var(--bg3); border-radius:var(--rad-md); padding:.875rem 1rem; }
+  .metric .ml  { font-size:11px; color:var(--text3); margin-bottom:5px; }
+  .metric .mv  { font-size:22px; font-weight:500; line-height:1.1; }
+  .metric .mvs { font-size:14px; font-weight:500; margin-top:4px; line-height:1.35; }
+  .metric .ms  { font-size:11px; color:var(--text3); margin-top:3px; }
+
+  /* BADGES */
+  .badge { display:inline-block; font-size:11px; font-weight:500; padding:3px 8px; border-radius:var(--rad-md); }
+  .b-teal   { background:var(--teal-lt);   color:var(--teal-dk); }
+  .b-purple { background:var(--purple-lt); color:var(--purple-dk); }
+  .b-amber  { background:var(--amber-lt);  color:var(--amber-dk); }
+  .b-coral  { background:var(--coral-lt);  color:var(--coral-dk); }
+  .b-blue   { background:var(--blue-lt);   color:var(--blue-dk); }
+  .b-green  { background:var(--green-lt);  color:var(--green-dk); }
+  .b-gray   { background:var(--gray-lt);   color:var(--gray-dk); }
+
+  /* SYSTEM HEADERS */
+  .sys { border-radius:var(--rad-lg); padding:1rem 1.25rem; border:.5px solid; }
+  .sys-slt   { background:var(--teal-lt);   border-color:var(--teal-md); }
+  .sys-merch { background:var(--purple-lt); border-color:var(--purple-md); }
+  .sys-slt h3   { color:var(--teal-dk);   font-size:14px; margin-bottom:4px; }
+  .sys-merch h3 { color:var(--purple-dk); font-size:14px; margin-bottom:4px; }
+  .sys-slt p    { color:var(--teal-dk);   opacity:.8; font-size:12px; margin:0; }
+  .sys-merch p  { color:var(--purple-dk); opacity:.8; font-size:12px; margin:0; }
+
+  /* NOTE BOXES */
+  .note { background:var(--bg3); border-radius:var(--rad-md); padding:10px 14px; margin-bottom:10px; border-left:3px solid var(--border); border-top-left-radius:0; border-bottom-left-radius:0; }
+  .note h4 { font-size:12px; margin-bottom:3px; }
+  .note p  { font-size:11px; margin:0; }
+  .n-teal   { border-left-color:var(--teal); }
+  .n-amber  { border-left-color:#BA7517; }
+  .n-red    { border-left-color:var(--red); }
+  .n-purple { border-left-color:var(--purple); }
+  .n-gray   { border-left-color:var(--text3); }
+
+  /* TABLES */
+  .tw { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  thead th { text-align:left; font-size:11px; font-weight:500; color:var(--text3); padding:0 8px 8px; border-bottom:.5px solid var(--border); }
+  tbody td { padding:8px; border-bottom:.5px solid var(--border2); color:var(--text2); vertical-align:top; line-height:1.5; }
+  tbody tr:last-child td { border-bottom:none; }
+  td.act { color:var(--text); }
+  td.r   { text-align:right; font-weight:500; white-space:nowrap; color:var(--text); }
+  td.grn { text-align:right; font-weight:500; white-space:nowrap; color:var(--teal); }
+
+  /* CHECK/CROSS */
+  .cl { list-style:none; font-size:12px; color:var(--text2); }
+  .cl li { padding:2px 0; display:flex; gap:7px; }
+  .pro { color:var(--teal); flex-shrink:0; }
+  .con { color:var(--red);  flex-shrink:0; }
+
+  /* SEC LABEL */
+  .slbl { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .slbl h4 { margin:0; }
+
+  /* STEP FLOW */
+  .steps { display:flex; overflow-x:auto; margin-bottom:1.5rem; padding-bottom:4px; }
+  .step  { flex:1; min-width:100px; }
+  .si    { background:var(--bg); border:.5px solid var(--border); border-radius:var(--rad-md); padding:9px 10px; margin:0 2px; }
+  .sn    { font-size:10px; color:var(--text3); margin-bottom:3px; }
+  .st    { font-size:12px; font-weight:500; color:var(--text); line-height:1.3; }
+  .ss    { font-size:11px; color:var(--text3); margin-top:3px; line-height:1.4; }
+  .sarr  { color:var(--text3); font-size:14px; padding:0 1px; align-self:center; flex-shrink:0; margin-top:-8px; }
+
+  /* CHECKOUT MOCK */
+  .co    { background:var(--bg3); border-radius:var(--rad-lg); padding:1.25rem; margin-bottom:1rem; border:.5px solid var(--border); }
+  .co-ey { font-size:10px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--text3); margin-bottom:12px; }
+  .co-r  { display:flex; justify-content:space-between; align-items:baseline; padding:8px 0; border-bottom:.5px solid var(--border2); font-size:13px; }
+  .co-r:last-of-type { border-bottom:none; }
+  .co-l  { color:var(--text2); }
+  .co-d  { color:var(--teal); font-weight:500; }
+  .co-m  { font-size:12px; color:var(--text3); }
+  .co-tot{ border-top:.5px solid var(--border); margin-top:8px; padding-top:8px; }
+  .co-tot .co-r { font-weight:500; border:none; padding:3px 0; }
+  .co-tot .big  { font-size:14px; }
+  .co-ft { font-size:11px; color:var(--text3); margin-top:10px; padding-top:10px; border-top:.5px solid var(--border2); line-height:1.6; }
+  .co-ft strong { color:#854F0B; }
+
+  /* OPTION CARDS */
+  .opt     { border:.5px solid var(--border); border-radius:var(--rad-md); padding:10px 14px; margin-bottom:8px; background:var(--bg); }
+  .opt.rec { border:2px solid var(--teal-md); }
+  .oh      { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .oh h4   { margin:0; }
+
+  /* PILLS */
+  .pill { font-size:11px; padding:4px 10px; border:.5px solid var(--border); border-radius:20px; color:var(--text3); display:inline-block; margin:3px 3px 0 0; background:var(--bg); }
+
+  /* TECH ROWS */
+  .tr  { display:flex; gap:12px; margin-bottom:12px; align-items:flex-start; }
+  .ti  { width:32px; height:32px; flex-shrink:0; border-radius:var(--rad-md); display:flex; align-items:center; justify-content:center; font-size:15px; }
+
+  /* STACK TABLE */
+  .stk { width:100%; font-size:13px; }
+  .stk td { padding:5px 0; color:var(--text2); }
+  .stk td:last-child { text-align:right; font-weight:500; color:var(--text); }
+  .stk .tot td { border-top:.5px solid var(--border); padding-top:9px; font-weight:500; }
+
+  footer { text-align:center; padding:1.5rem 1rem; font-size:11px; color:var(--text3); border-top:.5px solid var(--border2); background:var(--bg); }
+</style>
+</head>
+<body>
+
+<div class="page-hdr">
+  <h1>MEDLIFE Rewards 2.0</h1>
+  <p>A redesigned program built on Smile.io + Shopify + HubSpot — simplifying SLT discounts, adding year-round merch incentives, and eliminating post-booking ops work.</p>
+  <div class="hdr-pills">
+    <span class="hdr-pill">HS + College unified</span>
+    <span class="hdr-pill">Separate leaderboards</span>
+    <span class="hdr-pill">Discounts before booking only</span>
+    <span class="hdr-pill">Auto-issued via HubSpot</span>
+    <span class="hdr-pill">Internal proposal · Confidential</span>
+  </div>
+</div>
+
+<div class="nav-wrap">
+  <div class="nav-inner">
+    <button class="active" onclick="show('overview')">Overview</button>
+    <button onclick="show('points')">Points &amp; merch</button>
+    <button onclick="show('discounts')">SLT discounts</button>
+    <button onclick="show('checkout')">Checkout flow</button>
+    <button onclick="show('referral')">Referral fix</button>
+    <button onclick="show('tech')">Tech &amp; reporting</button>
+  </div>
+</div>
+
+<!-- OVERVIEW -->
+<div id="overview" class="panel active"><div class="container">
+  <h2>Program overview</h2>
+  <p class="lead">Two separate reward systems — SLT discounts and merch points — with no overlap. All discounts are earned before booking. No manual ops processing required.</p>
+  <div class="g3">
+    <div class="metric"><div class="ml">Reward types</div><div class="mv">3</div><div class="ms">Discounts · Merch · Scholarship</div></div>
+    <div class="metric"><div class="ml">Platform stack</div><div class="mvs">Smile.io + Shopify + HubSpot</div></div>
+    <div class="metric"><div class="ml">Key rule change</div><div class="mvs">All discounts earned before booking</div></div>
+  </div>
+  <div class="divider"></div>
+  <h3 style="margin-bottom:.875rem">What changed from the old program</h3>
+  <div class="g2">
+    <div class="card-sm">
+      <h4 style="margin-bottom:8px">Removed</h4>
+      <ul class="cl">
+        <li><span class="con">✗</span> Digital badges &amp; recognition tiers</li>
+        <li><span class="con">✗</span> Recommendation letters</li>
+        <li><span class="con">✗</span> Post-booking discount application</li>
+        <li><span class="con">✗</span> Manual ops discount processing</li>
+        <li><span class="con">✗</span> Chapter-founder bonus (moved to expansion team)</li>
+        <li><span class="con">✗</span> Points for recruiting travelers (discount is the reward)</li>
+      </ul>
+    </div>
+    <div class="card-sm">
+      <h4 style="margin-bottom:8px">Added / clarified</h4>
+      <ul class="cl">
+        <li><span class="pro">✓</span> Two fully separate reward systems — no overlap</li>
+        <li><span class="pro">✓</span> HubSpot triggers → Smile.io codes auto-issued</li>
+        <li><span class="pro">✓</span> Discount summary shown at Shopify booking checkout</li>
+        <li><span class="pro">✓</span> Hard capacity cutoff for volume discount</li>
+        <li><span class="pro">✓</span> Referrals simplified: one condition, merch points only</li>
+        <li><span class="pro">✓</span> Free merch gifted at key bottleneck milestones</li>
+      </ul>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <h3 style="margin-bottom:.875rem">Two separate systems at a glance</h3>
+  <div class="g2">
+    <div class="sys sys-slt"><h3>✈ SLT discount system</h3><p>Discount codes auto-issued when qualifying actions are completed. Applied at Shopify trip checkout before booking. Cannot be used in the merch store.</p></div>
+    <div class="sys sys-merch"><h3>👕 Merch points system</h3><p>Points earned year-round for chapter behaviors. Spent only in the MEDLIFE merch store on Shopify. Cannot be applied to trip costs under any circumstances.</p></div>
+  </div>
+  <div class="divider"></div>
+  <h3 style="margin-bottom:.875rem">Free merch milestones</h3>
+  <p class="lead">Students who hit these specific actions receive a merch item gifted by HQ — no point spend required. Each targets a documented bottleneck across all three tracks.</p>
+  <div class="g3">
+    <div class="card-sm"><span class="badge b-blue" style="margin-bottom:8px;display:inline-block">High school</span><h4>First SLT traveler recruited</h4><p style="font-size:12px;margin-top:5px;margin-bottom:0">Free MEDLIFE t-shirt. Addresses the single biggest bottleneck in HS chapter growth.</p></div>
+    <div class="card-sm"><span class="badge b-purple" style="margin-bottom:8px;display:inline-block">College</span><h4>E-board term + transition completed</h4><p style="font-size:12px;margin-top:5px;margin-bottom:0">Free premium hoodie. Directly targets the #1 chapter collapse cause.</p></div>
+    <div class="card-sm"><span class="badge b-green" style="margin-bottom:8px;display:inline-block">Expansion</span><h4>School approval secured for new chapter</h4><p style="font-size:12px;margin-top:5px;margin-bottom:0">Free merch item on official school approval — the hardest early step in founding. Full scholarship handled separately by expansion team.</p></div>
+  </div>
+</div></div>
+
+<!-- POINTS & MERCH -->
+<div id="points" class="panel"><div class="container">
+  <h2>Points &amp; merch system</h2>
+  <p class="lead">Merch points are earned through chapter behaviors year-round and redeemed only in the MEDLIFE merch store on Shopify. They have no effect on trip pricing — that is handled entirely by the SLT discount system.</p>
+  <div class="note n-purple" style="margin-bottom:1.25rem">
+    <h4>How auto-awarding works</h4>
+    <p>HubSpot detects the action → triggers a Smile.io API call → points appear in the student's Smile account automatically. Student receives a Smile notification. All actions are tracked on the HubSpot contact record for reporting.</p>
+  </div>
+  <div class="card">
+    <div class="slbl"><span class="badge b-coral">High value</span><h4>Leadership &amp; chapter-building</h4></div>
+    <div class="tw"><table>
+      <thead><tr><th>Action</th><th>Points</th><th>How triggered</th></tr></thead>
+      <tbody>
+        <tr><td class="act">Complete a full E-board term</td><td class="r">400 pts</td><td>End-of-year confirmation by Chapter Coach</td></tr>
+        <tr><td class="act">Complete leadership transition documentation</td><td class="r">200 pts</td><td>Handoff checklist submitted and confirmed</td></tr>
+        <tr><td class="act">Submit semester calendar + trackers before week 1</td><td class="r">75 pts</td><td>Coach records in HubSpot</td></tr>
+        <tr><td class="act">Create and activate an Action Committee (with chair)</td><td class="r">100 pts</td><td>Coach records committee launch</td></tr>
+        <tr><td class="act">Organize or lead a chapter event (with recap)</td><td class="r">80 pts</td><td>Event recap uploaded; coach approves</td></tr>
+        <tr><td class="act">Mentor a newer member</td><td class="r">50 pts</td><td>Logged by E-board per mentee</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="slbl"><span class="badge b-teal">Fundraising</span><h4>Moving Mountains milestones</h4></div>
+    <div class="tw"><table>
+      <thead><tr><th>Action</th><th>Points</th><th>How triggered</th></tr></thead>
+      <tbody>
+        <tr><td class="act">Create a Give Lively fundraising page</td><td class="r">40 pts</td><td>Page URL logged in HubSpot</td></tr>
+        <tr><td class="act">Secure first donor</td><td class="r">60 pts</td><td>First donation recorded</td></tr>
+        <tr><td class="act">Reach $100 raised</td><td class="r">50 pts</td><td>Auto milestone via fundraising sync</td></tr>
+        <tr><td class="act">Reach $250 raised</td><td class="r">100 pts</td><td>Auto milestone</td></tr>
+        <tr><td class="act">Lead a Power Hour</td><td class="r">150 pts</td><td>Coach confirms participation + proof</td></tr>
+        <tr><td class="act">Secure a business sponsorship</td><td class="r">200 pts</td><td>Logged by Fundraising Officer</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="slbl"><span class="badge b-blue">Engagement</span><h4>Attendance &amp; participation</h4></div>
+    <div class="tw"><table>
+      <thead><tr><th>Action</th><th>Points</th><th>How triggered</th></tr></thead>
+      <tbody>
+        <tr><td class="act">Attend a GBM, social, or MedTalk</td><td class="r">15 pts</td><td>QR check-in → Shopify Flow → Smile</td></tr>
+        <tr><td class="act">Return for a 2nd event after first contact</td><td class="r">+20 pts</td><td>Auto-detected on 2nd check-in</td></tr>
+        <tr><td class="act">Attend a service or volunteer event</td><td class="r">20 pts</td><td>QR check-in at event</td></tr>
+        <tr><td class="act">Attend an SLT info session</td><td class="r">25 pts</td><td>Check-in; also flags SLT interest in HubSpot</td></tr>
+        <tr><td class="act">3-meeting attendance streak bonus</td><td class="r">+30 pts</td><td>Auto-detected; resets on missed meeting</td></tr>
+        <tr><td class="act">Complete semester-long active membership</td><td class="r">100 pts</td><td>End-of-semester; coach confirmed</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="slbl"><span class="badge b-gray">Contribution</span><h4>Micro-roles, content &amp; referrals</h4></div>
+    <div class="tw"><table>
+      <thead><tr><th>Action</th><th>Points</th><th>How triggered</th></tr></thead>
+      <tbody>
+        <tr><td class="act">Take a micro-role at an event (check-in, photos, setup)</td><td class="r">15 pts</td><td>Approved by E-board after event</td></tr>
+        <tr><td class="act">Submit event photos or recap</td><td class="r">20 pts</td><td>Uploaded to shared proof folder</td></tr>
+        <tr><td class="act">Create chapter social media content</td><td class="r">25 pts</td><td>E-board confirms post to official channel</td></tr>
+        <tr><td class="act">Submit an SLT testimonial or reflection</td><td class="r">50 pts</td><td>Submitted to HQ; confirmed used in promotion</td></tr>
+        <tr><td class="act">Join an Action Committee</td><td class="r">40 pts</td><td>One-time per committee; logged by E-board</td></tr>
+        <tr><td class="act">Refer a new student (they create a Smile account)</td><td class="r">30 pts</td><td>Smile.io referral link; new account auto-confirmed</td></tr>
+        <tr><td class="act">Complete FPL certificate / full workshop series</td><td class="r">100 pts</td><td>HQ verified</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></div>
+
+<!-- SLT DISCOUNTS -->
+<div id="discounts" class="panel"><div class="container">
+  <h2>SLT discount system</h2>
+  <p class="lead">All discounts must be earned and visible in the student's Smile.io account before they register for a trip. Discounts are issued as Shopify discount codes and applied at checkout. No post-booking applications. No manual ops processing.</p>
+  <div class="note n-teal" style="margin-bottom:1.25rem">
+    <h4>The core rule change</h4>
+    <p>A "discount deadline" is set 1–2 weeks before each trip registration window opens. After that date, no new SLT discount codes can be issued for that cycle. Students who have not completed qualifying actions by then book at full price.</p>
+  </div>
+  <div class="card">
+    <div class="tw"><table>
+      <thead><tr><th>Discount type</th><th>Amount</th><th>Eligibility</th><th>How issued</th></tr></thead>
+      <tbody>
+        <tr><td class="act">Account / QR</td><td class="grn">$50</td><td>Any student with an active Smile account at time of booking</td><td>Auto-applied at checkout on account login</td></tr>
+        <tr><td class="act">E-board</td><td class="grn">$50</td><td>Active E-board member in the trip semester; verified in HubSpot</td><td>Smile code issued on E-board role trigger in HubSpot</td></tr>
+        <tr><td class="act">Returning traveler</td><td class="grn">$150</td><td>Completed at least one prior SLT, logged in HubSpot</td><td>Smile code auto-issued after prior trip is logged</td></tr>
+        <tr><td class="act">Volume discount</td><td class="grn">Varies</td><td>All confirmed travelers when chapter hits <strong>X-traveler</strong> capacity milestone. <span style="color:var(--red);font-weight:500">Hard cutoff at capacity — no retroactive codes.</span></td><td>Batch Smile codes issued to all chapter travelers when milestone triggers</td></tr>
+        <tr><td class="act">MVP discount</td><td class="grn">Trip equiv.</td><td>E-board only. 10 confirmed recruits = 1 MVP. Stackable per 10. Late-recruit exception applies.</td><td>Smile discount code issued at 10th confirmed recruit deposit</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="note n-amber">
+    <h4>MVP late-recruit exception</h4>
+    <p>If a chapter hits capacity before an E-board member crosses a 10-recruit threshold, a single MVP code may be issued manually via Smile admin. This is the only permitted post-cutoff discount action. Cap: one manual MVP code per E-board member per trip cycle. Must be logged in HubSpot.</p>
+  </div>
+  <div class="note n-red" style="margin-bottom:1.5rem">
+    <h4>Volume discount hard cutoff</h4>
+    <p>Volume discounts are calculated and issued at the moment the chapter's X-traveler milestone is reached. Students who book after the cutoff do not receive the volume discount. This must be communicated clearly and consistently during SLT promotion season.</p>
+  </div>
+  <div class="divider"></div>
+  <h3 style="margin-bottom:.75rem">Maximum stack example</h3>
+  <p>A returning E-board traveler with an active account who has not yet hit the MVP threshold:</p>
+  <div class="card" style="max-width:360px">
+    <table class="stk">
+      <tr><td>Account / QR</td><td>$50</td></tr>
+      <tr><td>E-board</td><td>$50</td></tr>
+      <tr><td>Returning traveler</td><td>$150</td></tr>
+      <tr class="tot"><td>Total savings</td><td>$250 off</td></tr>
+    </table>
+    <p style="font-size:11px;margin-top:10px;color:var(--text3)">If this student also hits 10 recruits, MVP supersedes numerical discounts but account and E-board discounts still stack up to the trip cost.</p>
+  </div>
+</div></div>
+
+<!-- CHECKOUT FLOW -->
+<div id="checkout" class="panel"><div class="container">
+  <h2>Shopify checkout flow</h2>
+  <p class="lead">Because Smile.io integrates natively with Shopify checkout, students see their available discount codes and point balance directly on the booking page — before they complete registration. This replaces all manual forms entirely.</p>
+  <h3 style="margin-bottom:.875rem">Student journey: earning to booking</h3>
+  <div class="steps">
+    <div class="step"><div class="si"><div class="sn">Step 1</div><div class="st">Actions completed</div><div class="ss">E-board role, info session, recruits depositing, etc.</div></div></div>
+    <div class="sarr">→</div>
+    <div class="step"><div class="si"><div class="sn">Step 2</div><div class="st">HubSpot records it</div><div class="ss">Contact property updated automatically</div></div></div>
+    <div class="sarr">→</div>
+    <div class="step"><div class="si"><div class="sn">Step 3</div><div class="st">HubSpot → Smile.io</div><div class="ss">Discount code or points issued to student account</div></div></div>
+    <div class="sarr">→</div>
+    <div class="step"><div class="si"><div class="sn">Step 4</div><div class="st">Student opens booking</div><div class="ss">Smile panel shows balance + available codes</div></div></div>
+    <div class="sarr">→</div>
+    <div class="step"><div class="si"><div class="sn">Step 5</div><div class="st">Checkout summary</div><div class="ss">All earned discounts shown. Applied before payment.</div></div></div>
+  </div>
+  <h3 style="margin-bottom:.875rem">What the student sees at checkout</h3>
+  <div class="co">
+    <div class="co-ey">MEDLIFE Rewards — your discounts for this trip</div>
+    <div class="co-r"><span class="co-l">Account discount (QR)</span><span class="co-d">– $50.00 ✓ applied</span></div>
+    <div class="co-r"><span class="co-l">E-board discount</span><span class="co-d">– $50.00 ✓ applied</span></div>
+    <div class="co-r"><span class="co-l">Returning traveler discount</span><span class="co-d">– $150.00 ✓ applied</span></div>
+    <div class="co-r" style="opacity:.4"><span class="co-l">MVP discount</span><span class="co-m">Not yet earned — needs 10 recruits (you have 7)</span></div>
+    <div class="co-tot">
+      <div class="co-r"><span>Trip price</span><span>$X,XXX.00</span></div>
+      <div class="co-r" style="color:var(--teal)"><span>Total discounts</span><span>– $250.00</span></div>
+      <div class="co-r big"><span>Amount due</span><span>$X,XXX.00 – $250</span></div>
+    </div>
+    <div class="co-ft">
+      Merch points balance: <strong style="color:var(--text);font-weight:500">380 pts</strong> — spend these in the merch store only, not here.<br>
+      Discount deadline for this trip: <strong>Nov 15, 2025</strong> — all qualifying actions must be completed before this date.
+    </div>
+  </div>
+  <div class="note n-teal">
+    <h4>How Smile.io makes this work natively</h4>
+    <p>Smile's Shopify checkout extension displays a student's available discount codes directly in the checkout flow. Codes issued via HubSpot → Smile appear as "available rewards." Students apply them with one click. No separate form, no manual ops step. Available on Smile Growth and Plus plans — confirm your plan tier covers checkout extensions.</p>
+  </div>
+  <div class="note n-purple">
+    <h4>Merch store — separate Shopify product section</h4>
+    <p>Merch points are spent in a dedicated section of the Shopify store. Smile.io restricts merch points to this product collection via earning and redemption rule segmentation. Students cannot spend merch points at trip checkout, and SLT discount codes cannot be used in the merch store.</p>
+  </div>
+</div></div>
+
+<!-- REFERRAL FIX -->
+<div id="referral" class="panel"><div class="container">
+  <h2>Referral redesign</h2>
+  <p class="lead">The current rule — refer someone from a school without a chapter, and they must travel — is too complex for students to track and doesn't fully close the abuse vector. Three options are presented below with a clear recommendation.</p>
+  <div class="note n-gray" style="margin-bottom:1.25rem">
+    <h4>Why the current rule fails</h4>
+    <p>It requires students to know (1) whether a school has a chapter, (2) that the referred person will eventually book, and (3) that both conditions are true simultaneously. The incentive pool also exhausts quickly — students run out of friends at other schools after the first cycle.</p>
+  </div>
+  <div class="opt rec">
+    <div class="oh"><span class="badge b-teal">Recommended</span><h4>Option A — Referrals earn merch points only</h4></div>
+    <p style="font-size:13px;margin-bottom:8px">Remove SLT discounts from the referral mechanic entirely. Referring a new student earns 30 merch points when the referred person creates a Smile.io account. One condition, auto-verified by Smile, zero ops work. The chapter-founder path is removed from this program and handled separately by the expansion team.</p>
+    <ul class="cl">
+      <li><span class="pro">✓</span> Zero gaming risk — merch points can't inflate SLT outcomes</li>
+      <li><span class="pro">✓</span> One rule students can actually remember and explain</li>
+      <li><span class="pro">✓</span> No school-without-chapter verification needed</li>
+      <li><span class="pro">✓</span> Auto-verified at Smile account creation — no manual step</li>
+      <li><span class="pro">✓</span> Students still have a reason to refer year-round</li>
+      <li><span class="con">✗</span> Reduces referral incentive for students who only care about trip discounts</li>
+    </ul>
+    <div style="margin-top:8px"><span class="pill">Simplest to build</span><span class="pill">Zero ops overhead</span><span class="pill">No verification logic needed</span></div>
+  </div>
+  <div class="opt">
+    <div class="oh"><span class="badge b-blue">Option B</span><h4>Single condition: referred person must not have an existing Smile account</h4></div>
+    <p style="font-size:13px;margin-bottom:8px">Replace both current conditions with one: the referred person cannot already have a MEDLIFE Rewards account. Auto-checked at signup via Smile. If new, both parties get a $100 SLT discount when the referred student books a trip.</p>
+    <ul class="cl">
+      <li><span class="pro">✓</span> Single condition — far simpler than the current rule</li>
+      <li><span class="pro">✓</span> Auto-verified by Smile.io at account creation</li>
+      <li><span class="pro">✓</span> Keeps SLT discount as the incentive</li>
+      <li><span class="con">✗</span> Referred person still must book a trip — two steps required</li>
+      <li><span class="con">✗</span> Doesn't prevent referring someone at a school that already has a chapter</li>
+      <li><span class="con">✗</span> More complex to build and communicate than Option A</li>
+    </ul>
+    <div style="margin-top:8px"><span class="pill">Moderate complexity</span><span class="pill">Requires Smile signup verification</span></div>
+  </div>
+  <div class="opt">
+    <div class="oh"><span class="badge b-amber">Option C</span><h4>Cap referral SLT discounts at 1 per student per trip cycle</h4></div>
+    <p style="font-size:13px;margin-bottom:8px">Keep the referral SLT discount but cap it strictly — each student receives a referral discount only once per trip cycle. Drop the school-without-chapter rule entirely. Additional referrals earn merch points instead.</p>
+    <ul class="cl">
+      <li><span class="pro">✓</span> Removes the confusing school-check condition</li>
+      <li><span class="pro">✓</span> Keeps SLT discount as a referral motivator</li>
+      <li><span class="pro">✓</span> Limits maximum discount exposure per student</li>
+      <li><span class="con">✗</span> Referred person must still travel — two-step condition remains</li>
+      <li><span class="con">✗</span> Doesn't fully prevent within-chapter abuse</li>
+      <li><span class="con">✗</span> Requires per-cycle redemption tracking</li>
+    </ul>
+    <div style="margin-top:8px"><span class="pill">Keeps discount incentive</span><span class="pill">Some verification still required</span></div>
+  </div>
+</div></div>
+
+<!-- TECH & REPORTING -->
+<div id="tech" class="panel"><div class="container">
+  <h2>Tech stack &amp; reporting</h2>
+  <p class="lead">Each platform has a distinct role. No platform duplicates another's function. Reporting tracks both reward program performance and chapter engagement pipeline health.</p>
+  <h3 style="margin-bottom:.875rem">Platform roles</h3>
+  <div class="tr"><div class="ti" style="background:var(--teal-lt)">🗄</div><div><h4>HubSpot — source of truth for all student actions</h4><p>Records every qualifying action. Triggers Smile.io via API when actions are logged. Feeds the dual lead score system. Syncs Smile point balance and VIP tier back as contact properties for segmentation and reporting.</p></div></div>
+  <div class="tr"><div class="ti" style="background:var(--blue-lt)">⭐</div><div><h4>Smile.io — points engine, discount codes, merch redemption</h4><p>Holds each student's merch point balance. Issues Shopify discount codes for SLT qualifying actions. Surfaces points and available codes at Shopify checkout and in the Loyalty Hub. Syncs member data back to HubSpot continuously.</p></div></div>
+  <div class="tr"><div class="ti" style="background:var(--amber-lt)">🛒</div><div><h4>Shopify — booking platform, merch store, checkout</h4><p>Trip registrations are Shopify products. Shopify Flow triggers point awards for QR check-ins and on-site actions. Smile checkout extension displays available discount codes inline at booking. Merch is a separate product collection restricted to merch-only point redemption.</p></div></div>
+  <div class="tr"><div class="ti" style="background:var(--purple-lt)">⚡</div><div><h4>Shopify Flow — automation bridge</h4><p>Handles event-based triggers outside Smile's native earning rules: QR check-in events, committee assignments, streak tracking, milestone detection. Flows write to Smile via the points API using ready-made Smile Flow templates.</p></div></div>
+  <div class="divider"></div>
+  <h3 style="margin-bottom:.875rem">Reporting dashboard requirements</h3>
+  <div class="card">
+    <h4 style="margin-bottom:10px">Referral &amp; rewards program</h4>
+    <div class="tw"><table>
+      <thead><tr><th>Metric</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td class="act">Total referrals made / referrers active</td><td>Smile referral data → HubSpot</td></tr>
+        <tr><td class="act">Total discount codes issued vs redeemed by type</td><td>Smile + Shopify discount reports</td></tr>
+        <tr><td class="act">Revenue impact: discount cost vs traveler value</td><td>Shopify revenue + Smile discount totals</td></tr>
+        <tr><td class="act">Merch points earned vs redeemed</td><td>Smile points ledger</td></tr>
+        <tr><td class="act">Chapter-level: travelers, discount types, MVP count</td><td>HubSpot chapter company object</td></tr>
+        <tr><td class="act">Free merch milestone triggers fired (by track)</td><td>HubSpot workflow log</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h4 style="margin-bottom:10px">Engagement pipeline</h4>
+    <div class="tw"><table>
+      <thead><tr><th>Metric</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td class="act">Digital lead score (email, web, social)</td><td>HubSpot marketing score</td></tr>
+        <tr><td class="act">Behavioral on-campus score (check-ins, SLT interest, deposits)</td><td>HubSpot behavioral score</td></tr>
+        <tr><td class="act">Active members: 2+ events in 30 days</td><td>Shopify Flow + Smile check-in data</td></tr>
+        <tr><td class="act">Smile VIP tier distribution by chapter</td><td>Smile → HubSpot sync</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h4 style="margin-bottom:10px">SLT season operations</h4>
+    <div class="tw"><table>
+      <thead><tr><th>Metric</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td class="act">Registrants per trip, by chapter</td><td>Shopify orders</td></tr>
+        <tr><td class="act">Discounts applied per trip (breakdown by type)</td><td>Shopify discount report</td></tr>
+        <tr><td class="act">Volume discount: capacity reached date, qualifying chapters</td><td>Shopify + HubSpot deal stage</td></tr>
+        <tr><td class="act">MVP codes issued: count, recipients, trip cycle</td><td>HubSpot + Smile manual log</td></tr>
+        <tr><td class="act">Support cases by type (tagged in HubSpot)</td><td>HubSpot service tickets</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></div>
+
+<footer>MEDLIFE Rewards 2.0 — Internal Proposal · Confidential</footer>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-inner button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
